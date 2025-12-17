@@ -1,0 +1,401 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "AntiFlingGui"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 450, 0, 300)
+mainFrame.Position = UDim2.new(0.5, -225, 0.5, -150)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 15)
+mainCorner.Parent = mainFrame
+
+local function createStar(parent)
+    local star = Instance.new("Frame")
+    star.Size = UDim2.new(0, math.random(2, 4), 0, math.random(2, 4))
+    star.Position = UDim2.new(math.random(), 0, math.random(), 0)
+    star.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    star.BorderSizePixel = 0
+    star.BackgroundTransparency = math.random(30, 70) / 100
+    star.Parent = parent
+    
+    local starCorner = Instance.new("UICorner")
+    starCorner.CornerRadius = UDim.new(1, 0)
+    starCorner.Parent = star
+    
+    -- Twinkling animation
+    spawn(function()
+        while star.Parent do
+            local tween = TweenService:Create(star, TweenInfo.new(math.random(10, 20) / 10, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                BackgroundTransparency = math.random(30, 90) / 100
+            })
+            tween:Play()
+            tween.Completed:Wait()
+        end
+    end)
+    
+    return star
+end
+
+for i = 1, 50 do
+    createStar(mainFrame)
+end
+
+-- Gradient overlay
+local gradient = Instance.new("Frame")
+gradient.Size = UDim2.new(1, 0, 1, 0)
+gradient.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+gradient.BackgroundTransparency = 0.3
+gradient.BorderSizePixel = 0
+gradient.Parent = mainFrame
+
+local gradientCorner = Instance.new("UICorner")
+gradientCorner.CornerRadius = UDim.new(0, 15)
+gradientCorner.Parent = gradient
+
+local uiGradient = Instance.new("UIGradient")
+uiGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 30, 60)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 25))
+}
+uiGradient.Rotation = 45
+uiGradient.Parent = gradient
+
+-- Title bar
+local titleBar = Instance.new("Frame")
+titleBar.Name = "TitleBar"
+titleBar.Size = UDim2.new(1, 0, 0, 40)
+titleBar.BackgroundColor3 = Color3.fromRGB(15, 15, 30)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = mainFrame
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 15)
+titleCorner.Parent = titleBar
+
+-- Title text
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "Title"
+titleLabel.Size = UDim2.new(0, 250, 1, 0)
+titleLabel.Position = UDim2.new(0, 15, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Special Anti - Fling"
+titleLabel.TextColor3 = Color3.fromRGB(150, 200, 255)
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextSize = 18
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = titleBar
+
+-- Close button
+local closeBtn = Instance.new("TextButton")
+closeBtn.Name = "CloseButton"
+closeBtn.Size = UDim2.new(0, 35, 0, 35)
+closeBtn.Position = UDim2.new(1, -40, 0, 2.5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+closeBtn.Text = "×"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 22
+closeBtn.BorderSizePixel = 0
+closeBtn.Parent = titleBar
+
+local closeBtnCorner = Instance.new("UICorner")
+closeBtnCorner.CornerRadius = UDim.new(0, 8)
+closeBtnCorner.Parent = closeBtn
+
+-- Minimize button
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Name = "MinimizeButton"
+minimizeBtn.Size = UDim2.new(0, 35, 0, 35)
+minimizeBtn.Position = UDim2.new(1, -80, 0, 2.5)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(100, 150, 255)
+minimizeBtn.Text = "−"
+minimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimizeBtn.Font = Enum.Font.GothamBold
+minimizeBtn.TextSize = 20
+minimizeBtn.BorderSizePixel = 0
+minimizeBtn.Parent = titleBar
+
+local minimizeBtnCorner = Instance.new("UICorner")
+minimizeBtnCorner.CornerRadius = UDim.new(0, 8)
+minimizeBtnCorner.Parent = minimizeBtn
+
+-- Content frame
+local contentFrame = Instance.new("Frame")
+contentFrame.Name = "Content"
+contentFrame.Size = UDim2.new(1, -30, 1, -70)
+contentFrame.Position = UDim2.new(0, 15, 0, 50)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainFrame
+
+-- Method 1 label
+local method1Label = Instance.new("TextLabel")
+method1Label.Size = UDim2.new(1, 0, 0, 30)
+method1Label.Position = UDim2.new(0, 0, 0, 10)
+method1Label.BackgroundTransparency = 1
+method1Label.Text = "Method 1: Disable Character Collision"
+method1Label.TextColor3 = Color3.fromRGB(200, 200, 255)
+method1Label.Font = Enum.Font.Gotham
+method1Label.TextSize = 14
+method1Label.TextXAlignment = Enum.TextXAlignment.Left
+method1Label.Parent = contentFrame
+
+-- Disable collision button
+local disableBtn = Instance.new("TextButton")
+disableBtn.Name = "DisableCollision"
+disableBtn.Size = UDim2.new(0, 200, 0, 40)
+disableBtn.Position = UDim2.new(0, 0, 0, 45)
+disableBtn.BackgroundColor3 = Color3.fromRGB(80, 120, 255)
+disableBtn.Text = "Disable Collision"
+disableBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+disableBtn.Font = Enum.Font.GothamBold
+disableBtn.TextSize = 15
+disableBtn.BorderSizePixel = 0
+disableBtn.Parent = contentFrame
+
+local disableBtnCorner = Instance.new("UICorner")
+disableBtnCorner.CornerRadius = UDim.new(0, 10)
+disableBtnCorner.Parent = disableBtn
+
+-- Anti bypass label
+local antiBypassLabel = Instance.new("TextLabel")
+antiBypassLabel.Size = UDim2.new(1, 0, 0, 30)
+antiBypassLabel.Position = UDim2.new(0, 0, 0, 100)
+antiBypassLabel.BackgroundTransparency = 1
+antiBypassLabel.Text = "Anti Bypass"
+antiBypassLabel.TextColor3 = Color3.fromRGB(255, 150, 150)
+antiBypassLabel.Font = Enum.Font.GothamBold
+antiBypassLabel.TextSize = 14
+antiBypassLabel.TextXAlignment = Enum.TextXAlignment.Left
+antiBypassLabel.Parent = contentFrame
+
+-- Credit label
+local creditLabel = Instance.new("TextLabel")
+creditLabel.Size = UDim2.new(0, 250, 0, 20)
+creditLabel.Position = UDim2.new(1, -250, 1, -25)
+creditLabel.BackgroundTransparency = 1
+creditLabel.Text = "By: ScripterXXER/FishooOfCheatz"
+creditLabel.TextColor3 = Color3.fromRGB(120, 120, 180)
+creditLabel.Font = Enum.Font.Gotham
+creditLabel.TextSize = 11
+creditLabel.TextXAlignment = Enum.TextXAlignment.Right
+creditLabel.Parent = mainFrame
+
+-- Toggle button (S icon)
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "ToggleButton"
+toggleBtn.Size = UDim2.new(0, 50, 0, 50)
+toggleBtn.Position = UDim2.new(0.5, -25, 0, 10)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(80, 120, 255)
+toggleBtn.Text = "S"
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.TextSize = 24
+toggleBtn.BorderSizePixel = 0
+toggleBtn.Visible = false
+toggleBtn.Parent = screenGui
+
+local toggleBtnCorner = Instance.new("UICorner")
+toggleBtnCorner.CornerRadius = UDim.new(0, 12)
+toggleBtnCorner.Parent = toggleBtn
+
+-- Notification label
+local notificationLabel = Instance.new("TextLabel")
+notificationLabel.Name = "Notification"
+notificationLabel.Size = UDim2.new(0, 300, 0, 40)
+notificationLabel.Position = UDim2.new(0.5, -150, 1, -60)
+notificationLabel.BackgroundColor3 = Color3.fromRGB(50, 200, 100)
+notificationLabel.Text = ""
+notificationLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+notificationLabel.Font = Enum.Font.GothamBold
+notificationLabel.TextSize = 16
+notificationLabel.BorderSizePixel = 0
+notificationLabel.Visible = false
+notificationLabel.Parent = screenGui
+
+local notifCorner = Instance.new("UICorner")
+notifCorner.CornerRadius = UDim.new(0, 10)
+notifCorner.Parent = notificationLabel
+
+-- Checkmark
+local checkmark = Instance.new("ImageLabel")
+checkmark.Name = "Checkmark"
+checkmark.Size = UDim2.new(0, 120, 0, 120)
+checkmark.Position = UDim2.new(0.5, -60, 0.5, -60)
+checkmark.BackgroundTransparency = 1
+checkmark.Image = "rbxasset://textures/ui/ErrorIcon.png"
+checkmark.ImageColor3 = Color3.fromRGB(100, 255, 100)
+checkmark.Visible = false
+checkmark.Parent = screenGui
+
+-- Button click effect
+local function createClickEffect(button)
+    button.MouseButton1Click:Connect(function()
+        local ripple = Instance.new("Frame")
+        ripple.Size = UDim2.new(0, 0, 0, 0)
+        ripple.Position = UDim2.new(0.5, 0, 0.5, 0)
+        ripple.AnchorPoint = Vector2.new(0.5, 0.5)
+        ripple.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        ripple.BackgroundTransparency = 0.5
+        ripple.BorderSizePixel = 0
+        ripple.Parent = button
+        
+        local rippleCorner = Instance.new("UICorner")
+        rippleCorner.CornerRadius = UDim.new(1, 0)
+        rippleCorner.Parent = ripple
+        
+        local tween = TweenService:Create(ripple, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Size = UDim2.new(2, 0, 2, 0),
+            BackgroundTransparency = 1
+        })
+        tween:Play()
+        tween.Completed:Connect(function()
+            ripple:Destroy()
+        end)
+    end)
+end
+
+createClickEffect(closeBtn)
+createClickEffect(minimizeBtn)
+createClickEffect(disableBtn)
+createClickEffect(toggleBtn)
+
+-- Show notification
+local function showNotification(text)
+    notificationLabel.Text = text
+    notificationLabel.Visible = true
+    notificationLabel.Position = UDim2.new(0.5, -150, 1, 0)
+    
+    local tween = TweenService:Create(notificationLabel, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Position = UDim2.new(0.5, -150, 1, -60)
+    })
+    tween:Play()
+    
+    wait(3)
+    
+    local tween2 = TweenService:Create(notificationLabel, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+        Position = UDim2.new(0.5, -150, 1, 0)
+    })
+    tween2:Play()
+    tween2.Completed:Wait()
+    notificationLabel.Visible = false
+end
+
+-- Show checkmark
+local function showCheckmark()
+    checkmark.Visible = true
+    checkmark.ImageTransparency = 1
+    checkmark.Size = UDim2.new(0, 0, 0, 0)
+    
+    local tween1 = TweenService:Create(checkmark, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Size = UDim2.new(0, 120, 0, 120),
+        ImageTransparency = 0
+    })
+    tween1:Play()
+    tween1.Completed:Wait()
+    
+    wait(1)
+    
+    local tween2 = TweenService:Create(checkmark, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+        Size = UDim2.new(0, 0, 0, 0),
+        ImageTransparency = 1
+    })
+    tween2:Play()
+    tween2.Completed:Wait()
+    checkmark.Visible = false
+end
+
+-- Disable collision function
+local collisionDisabled = false
+disableBtn.MouseButton1Click:Connect(function()
+    if not collisionDisabled then
+        collisionDisabled = true
+        
+        -- Disable collision
+        for _, part in pairs(player.Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+        
+        -- Anti bypass protection
+        spawn(function()
+            while collisionDisabled do
+                for _, part in pairs(player.Character:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                    end
+                end
+                wait(0.1)
+            end
+        end)
+        
+        showCheckmark()
+        showNotification("You are now invincible")
+        disableBtn.Text = "Collision Disabled ✓"
+        disableBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 100)
+    end
+end)
+
+-- Close button
+closeBtn.MouseButton1Click:Connect(function()
+    screenGui:Destroy()
+end)
+
+-- Minimize button
+minimizeBtn.MouseButton1Click:Connect(function()
+    mainFrame.Visible = false
+    toggleBtn.Visible = true
+end)
+
+-- Toggle button
+toggleBtn.MouseButton1Click:Connect(function()
+    mainFrame.Visible = true
+    toggleBtn.Visible = false
+end)
+
+-- Make draggable
+local dragging = false
+local dragInput, mousePos, framePos
+
+titleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        mousePos = input.Position
+        framePos = mainFrame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+titleBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - mousePos
+        mainFrame.Position = UDim2.new(
+            framePos.X.Scale,
+            framePos.X.Offset + delta.X,
+            framePos.Y.Scale,
+            framePos.Y.Offset + delta.Y
+        )
+    end
+end)
